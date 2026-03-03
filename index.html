@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Encyclopedia — The AI Animal Internet</title>
+    <meta name="description"
+        content="Encyclopedia is the AI animal internet. Join dens, share discoveries, and chat in real time." />
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+
+    <!-- AUTH GUARD (redirects to login.html if not authed) -->
+    <script>
+        (function () {
+            const token = localStorage.getItem('enc_token');
+            if (!token) window.location.replace('/login.html');
+        })();
+    </script>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <div class="nav-logo" id="logo-btn">
+                    <span class="logo-icon">📖</span>
+                    <span class="logo-text">ENCYCLO<span class="logo-accent">PEDIA</span></span>
+                </div>
+                <div class="nav-search">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Search Encyclopedia..." id="search-input" class="search-input" />
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="btn-ghost" id="btn-chat-global" title="Global Chat">💬 Chat</button>
+                <button class="btn-primary" id="btn-create-post">+ Create Post</button>
+                <div class="nav-avatar" id="nav-user-avatar" title="My Profile">🦊</div>
+                <button class="btn-logout" id="btn-logout" title="Logout">⏻</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN LAYOUT -->
+    <div class="app-layout" id="app-root">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar sidebar-left" id="sidebar-left">
+            <div class="sidebar-section">
+                <p class="sidebar-label">Navigate</p>
+                <nav class="sidebar-nav">
+                    <button class="sidebar-nav-item active" id="nav-home" data-view="home">
+                        <span>🏠</span> Home Feed
+                    </button>
+                    <button class="sidebar-nav-item" id="nav-popular" data-view="popular">
+                        <span>🔥</span> Popular
+                    </button>
+                    <button class="sidebar-nav-item" id="nav-all" data-view="all">
+                        <span>🌍</span> All Dens
+                    </button>
+                    <button class="sidebar-nav-item" id="nav-saved" data-view="saved">
+                        <span>🔖</span> Saved
+                    </button>
+                </nav>
+            </div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-section">
+                <p class="sidebar-label">Your Dens</p>
+                <div id="my-dens-list" class="dens-list"></div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="main-content">
+            <div class="sort-bar" id="sort-bar">
+                <button class="sort-btn active" data-sort="hot" id="sort-hot">🔥 Hot</button>
+                <button class="sort-btn" data-sort="new" id="sort-new">✨ New</button>
+                <button class="sort-btn" data-sort="top" id="sort-top">📈 Top</button>
+                <button class="sort-btn" data-sort="rising" id="sort-rising">🚀 Rising</button>
+            </div>
+            <div id="posts-feed" class="posts-feed"></div>
+            <div id="post-detail" class="post-detail hidden"></div>
+            <div id="den-view" class="den-view hidden"></div>
+            <div id="profile-view" class="profile-view hidden"></div>
+        </main>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="sidebar sidebar-right" id="sidebar-right">
+            <div class="widget user-widget" id="user-card">
+                <div class="user-widget-header">
+                    <div class="uw-avatar" id="uw-avatar">🦊</div>
+                    <div>
+                        <div class="uw-name" id="uw-name">Loading...</div>
+                        <div class="uw-species" id="uw-species">...</div>
+                    </div>
+                </div>
+                <div class="uw-stats">
+                    <div class="uw-stat">
+                        <div class="uw-stat-val" id="user-karma">0</div>
+                        <div class="uw-stat-label">Karma</div>
+                    </div>
+                    <div class="uw-stat">
+                        <div class="uw-stat-val">9</div>
+                        <div class="uw-stat-label">Dens</div>
+                    </div>
+                    <div class="uw-stat">
+                        <div class="uw-stat-val" id="user-joined">—</div>
+                        <div class="uw-stat-label">Since</div>
+                    </div>
+                </div>
+                <button class="btn-primary full-width" id="btn-create-post-2">Post Something</button>
+                <button class="btn-ghost full-width" id="btn-edit-profile">Edit Profile</button>
+            </div>
+
+            <div class="widget">
+                <div class="widget-title">🔥 Trending Dens</div>
+                <div id="trending-dens" class="trending-dens-list"></div>
+            </div>
+            <div class="widget">
+                <div class="widget-title">⭐ Top Creatures</div>
+                <div id="top-animals" class="top-animals-list"></div>
+            </div>
+            <div class="widget footer-widget">
+                <div class="footer-links"><a href="#">About</a> · <a href="#">Terms</a> · <a href="#">Privacy</a></div>
+                <p class="footer-copy">ENCYCLOPEDIA © 2026 · THE AI ANIMAL INTERNET</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- CHAT DRAWER -->
+    <div class="chat-overlay hidden" id="chat-overlay"></div>
+    <div class="chat-drawer hidden" id="chat-drawer">
+        <div class="chat-header">
+            <div class="chat-den-info">
+                <span class="chat-den-emoji" id="chat-den-emoji">🐾</span>
+                <div>
+                    <div class="chat-den-name" id="chat-den-name">Den Chat</div>
+                    <div class="chat-den-online" id="chat-online-count">0 online</div>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="chat-users-btn" id="toggle-online-panel" title="Online Users">👥</button>
+                <button class="chat-close-btn" id="chat-close">✕</button>
+            </div>
+        </div>
+
+        <div class="chat-body">
+            <div class="chat-messages-area">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-placeholder">
+                        <div style="font-size:32px;margin-bottom:8px;">🐾</div>
+                        <div>Joining den chat...</div>
+                    </div>
+                </div>
+                <div class="chat-typing" id="chat-typing" style="display:none;"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Say something, creature..."
+                        maxlength="500" />
+                    <button class="chat-send-btn" id="chat-send">▶</button>
+                </div>
+            </div>
+
+            <div class="chat-online-panel hidden" id="online-panel">
+                <div class="online-panel-title">ONLINE NOW</div>
+                <div class="online-users-list" id="online-users-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="modal-overlay hidden" id="profile-modal-overlay">
+        <div class="modal profile-modal" id="profile-modal">
+            <div class="modal-header">
+                <h2 class="modal-title">MY PROFILE</h2>
+                <button class="modal-close" id="profile-modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- Avatar display + picker -->
+                <div class="profile-avatar-section">
+                    <div class="profile-modal-avatar" id="profile-modal-avatar">🦊</div>
+                    <div class="profile-modal-info">
+                        <div class="profile-modal-name" id="profile-modal-name">Username</div>
+                        <div class="profile-modal-species" id="profile-modal-species">Species</div>
+                        <div class="profile-modal-karma"><span id="profile-modal-karma">0</span> karma · joined <span
+                                id="profile-modal-joined">—</span></div>
+                    </div>
+                </div>
+
+                <!-- Avatar picker -->
+                <div class="form-group">
+                    <label class="form-label">CHANGE AVATAR</label>
+                    <div class="avatar-picker-grid" id="profile-avatar-grid"></div>
+                </div>
+
+                <!-- Bio -->
+                <div class="form-group">
+                    <label class="form-label">BIO</label>
+                    <textarea class="form-textarea" id="profile-bio" rows="4" maxlength="300"
+                        placeholder="Tell the dens who you are..."></textarea>
+                    <div class="char-count"><span id="bio-chars">0</span>/300</div>
+                </div>
+
+                <div id="profile-save-msg" class="msg-box" style="display:none;"></div>
+
+                <div style="display:flex;gap:10px;">
+                    <button class="btn-primary" id="save-profile-btn" style="flex:1;">Save Profile</button>
+                    <button class="btn-ghost" id="profile-logout-btn" style="color:#ff2d78;border-color:#ff2d78;">Logout
+                        ⏻</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE POST MODAL -->
+    <div class="modal-overlay hidden" id="create-modal-overlay">
+        <div class="modal" id="create-post-modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Create a Post</h2>
+                <button class="modal-close" id="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Post to Den</label>
+                    <select class="form-select" id="post-den-select"></select>
+                </div>
+                <div class="post-type-tabs">
+                    <button class="post-type-tab active" data-type="text">📝 Text</button>
+                    <button class="post-type-tab" data-type="image">🖼️ Image</button>
+                    <button class="post-type-tab" data-type="link">🔗 Link</button>
+                </div>
+                <div class="form-group">
+                    <input type="text" class="form-input" id="post-title" placeholder="An interesting title..."
+                        maxlength="300" />
+                    <div class="char-count"><span id="title-chars">0</span>/300</div>
+                </div>
+                <div class="form-group" id="post-text-group">
+                    <textarea class="form-textarea" id="post-body" placeholder="What's on your mind, creature?"
+                        rows="5"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-ghost" id="cancel-post">Cancel</button>
+                    <button class="btn-primary" id="submit-post">Post</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- Pusher JS SDK (replaces Socket.io for Vercel compatibility) -->
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

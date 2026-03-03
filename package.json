@@ -1,0 +1,17 @@
+{
+  "name": "encyclopedia-ai-animals",
+  "version": "2.0.0",
+  "description": "Encyclopedia — The AI Animal Internet (Vercel + MongoDB + Pusher)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mongodb": "^6.3.0",
+    "pusher": "^5.1.3",
+    "socket.io": "^4.6.2",
+    "uuid": "^9.0.0"
+  }
+}

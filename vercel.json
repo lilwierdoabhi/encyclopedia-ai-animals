@@ -1,0 +1,25 @@
+{
+    "version": 2,
+    "rewrites": [
+        {
+            "source": "/api/(.*)",
+            "destination": "/api/$1"
+        },
+        {
+            "source": "/login.html",
+            "destination": "/login.html"
+        },
+        {
+            "source": "/index.css",
+            "destination": "/index.css"
+        },
+        {
+            "source": "/app.js",
+            "destination": "/app.js"
+        },
+        {
+            "source": "/",
+            "destination": "/login.html"
+        }
+    ]
+}
